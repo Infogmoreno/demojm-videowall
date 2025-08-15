@@ -1,0 +1,475 @@
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://unpkg.com/aframe-proxy-event-component/dist/aframe-proxy-event-component.min.js"></script>
+
+    <script>
+               AFRAME.registerComponent("mat_pbr", {
+              init: function() {
+                var targetCube = new THREE.WebGLRenderTargetCube(512, 512);
+                var renderer = this.el.sceneEl.renderer;
+
+                this.el.addEventListener("model-loaded", e => {
+                  let mesh = this.el.getObject3D("mesh");
+
+                   var textureDiffuse = loader.load(
+                    "assets/Cube_denoise.jpg"
+                  );
+
+                  var texture = new THREE.TextureLoader().load(
+                    "assets/fiatlux-panorama-3000.jpg",
+                    function() {
+                      var cubeTex = targetCube.fromEquirectangularTexture(renderer, texture);
+                      mesh.traverse(function(el) {
+                        if (el.material) {
+                          el.material.map = textureDiffuse;
+                          el.material.envMap = cubeTex.texture;
+                          el.material.envMap.intensity = 16;
+                          el.material.metalness = 0.8;
+                          el.material.roughness = 0.2;
+                          el.material.opacity = 1;
+                          el.material.emissive = 0;
+                          el.material.map.anisotropy = 16;
+                          el.material.needsUpdate = true;
+
+                        }
+                      });
+                      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                      renderer.outputEncoding = THREE.sRGBEncoding;
+                    }
+                  );
+                });
+              }
+            });
+
+             AFRAME.registerComponent("envmap", {
+              init: function () {
+                var targetCube = new THREE.WebGLRenderTargetCube(512, 512);
+                var renderer = this.el.sceneEl.renderer;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 0.5;
+                renderer.outputEncoding = THREE.sRGBEncoding;
+
+                this.el.addEventListener("loaded", (e) => {
+                  let mesh = this.el.getObject3D("mesh");
+
+                  var texture = new THREE.TextureLoader().load(
+                    "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Goat_Peak%2C_Cascades.jpg/1920px-Goat_Peak%2C_Cascades.jpg",
+                    function () {
+                      var cubeTex = targetCube.fromEquirectangularTexture(
+                        renderer,
+                        texture
+                      );
+                      mesh.traverse(function (el) {
+                        if (el.material) {
+                          el.material.envMap = cubeTex.texture;
+                          el.material.envMap.intensity = 25;
+                          el.material.needsUpdate = true;
+                        }
+                      });
+                    }
+                  );
+                });
+              },
+            });
+
+             AFRAME.registerComponent("mat_ciclorama", {
+              init: function() {
+                var targetCube = new THREE.WebGLRenderTargetCube(512, 512);
+                var renderer = this.el.sceneEl.renderer;
+
+                this.el.addEventListener("model-loaded", e => {
+                  let mesh = this.el.getObject3D("mesh");
+
+                   var textureDiffuse = loader.load(
+                    "#vid_romanos"
+                  );
+
+
+                    function() {
+
+                      mesh.traverse(function(el) {
+                        if (el.material) {
+                          el.material.map = textureDiffuse;
+
+                          el.material.envMap.intensity = 1;
+                          el.material.metalness = 0;
+                          el.material.roughness = 1;
+                          el.material.opacity = 0;
+                          el.material.emissive = 0;
+                          el.material.map.anisotropy = 1;
+                          el.material.needsUpdate = true;
+
+                        }
+                      });
+                      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                      renderer.outputEncoding = THREE.sRGBEncoding;
+                    }
+                  );
+                });
+              }
+            });
+
+            AFRAME.registerComponent('play-on-click', {
+        init: function () {
+          this.onClick = this.onClick.bind(this);
+        },
+        play: function () {
+          this.addEventListener('click', this.onClick);
+        },
+        pause: function () {
+          window.removeEventListener('click', this.onClick);
+        },
+        onClick: function (evt) {
+          var videoEl = this.el.getAttribute('material').src;
+          if (!videoEl) { return; }
+          this.el.object3D.visible = true;
+          videoEl.play();
+        }
+      });
+
+            AFRAME.registerComponent('play-on-click',{
+              init:function(){
+            this.onClick=this.onClick.bind(this);
+        },
+            play:function(){
+            window.addEventListener('click',this.onClick);
+        },
+          pause:function() {
+            window.removeEventListener('click',this.onClick);
+        },
+          onClick:function(evt) {
+            var videoEl=this.el.getAttribute('material').src;
+            if(!videoEl){return; }
+            this.el.object3D.visible=true;
+            videoEl.play();
+          }
+      });
+          AFRAME.registerComponent('video-handler',{
+        init: function(){
+         let el = this.el;
+         let video = document.querySelector("#vid_romanos");
+         vid.pause();
+         el.addEventListener('mouseenter',function(){
+            video.play();
+         });
+         el.addEventListener('mouseleave',function(){
+            video.pause();
+         });
+        }
+      });
+    </script>
+    <style>
+      #splash {
+        position: fixed;
+        z-index: 99999;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: 0;
+
+        margin: auto;
+
+        font-size: 12px;
+        font-family: sans-serif;
+        color: #fff;
+        text-transform: uppercase;
+
+        background-color: rgba(0, 0, 0, 1);
+      }
+
+      #splash .start-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 10px 30px;
+        border-radius: 3px;
+        opacity: 1;
+        color: white;
+        cursor: pointer;
+        background-color: #292929;
+
+        z-index: 99999;
+      }
+      #splash .start-button:hover {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- <div id="splash">
+      <div class="loading"></div>
+      <div id="startbutton" class="start-button">Start</div>
+    </div>-->
+
+    <a-scene
+      id="escene"
+      visible="true"
+      renderer="antialias: true;
+                   colorManagement: true;
+                   sortObjects: true;
+                   physicallyCorrectLights: true;
+                   maxCanvasWidth: 1920;
+                   maxCanvasHeight: 1920;"
+      reflection="directionalLight:#lighdirect"
+    >
+      <a-assets>
+        <a-asset-item
+          id="suelo"
+          src="assets/testLightMapper.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="cubo"
+          src="assets/testLightMapper_cub.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="cubo_resalt"
+          src="assets/testLightMapper_cub_resaltado.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="anillo"
+          src="assets/testLightMapper_ring.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="ciclorama"
+          src="assets/testLightMapper_ciclorama.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="videowall"
+          src="assets/testLightMapper_ciclorama1.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="dintel"
+          src="assets/testLightMapper_cornisa.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="dec_cenit"
+          src="assets/testLightMapper_dec_cenital.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="pantallainicio"
+          src="assets/testLightMapper_Splash-screen.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="boton_inicio_0"
+          src="assets/testLightMapper_boton_inico_0.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+        <a-asset-item
+          id="boton_inicio_1"
+          src="assets/testLightMapper_boton_inico_1.glb"
+          crossorigin="anonymous"
+        >
+        </a-asset-item>
+
+        <video
+          id="vid_promo"
+          src="assets/Promo_JM_RA.mp4"
+          crossorigin="anonymous"
+          preload="auto"
+          loop="false"
+        ></video>
+      </a-assets>
+
+      <!--pantalla inicial-->
+
+      <a-entity
+        id="pant_inicial"
+        gltf-model="#pantallainicio"
+        position="0 0 -4"
+        rotation="0 180 0"
+        visible="true"
+      >
+        <a-entity
+          id="botoninicio0"
+          class="clickable"
+          gltf-model="#boton_inicio_0"
+          position="0 0.6 -0.85"
+          rotation="0 0 0"
+          visible="true"
+        ></a-entity>
+        <a-entity id="light" light="type: ambient; intensity:1"></a-entity>
+      </a-entity>
+
+      <!--grupo escena-->
+
+      <a-entity id="grupo_escena" visible="false">
+        <a-entity
+          id="scen"
+          gltf-model="#suelo"
+          rotation="0 180 0"
+          position="0 1 -1"
+          scale="0.1 0.1 0.1"
+          mat_pbr
+        >
+        </a-entity>
+
+        <a-entity
+          id="cub"
+          class="unclickable"
+          gltf-model="#cubo"
+          position="0 1 -1"
+          scale="0.1 0.1 0.1"
+          rotation="0 180 0"
+          animation="property:position; from: 0 1 -1; to: 0 1.02 -1; dur:3000; dir:alternate; loop:true;easing: easeInOutQuad"
+          autoplay="false"
+          onclick="play()"
+        >
+        </a-entity>
+
+        <a-entity
+          id="cub_resal"
+          class="clickable"
+          gltf-model="#cubo_resalt"
+          position="0 1 -1"
+          scale="0.1 0.1 0.1"
+          rotation="0 180 0"
+          animation="property:position; from: 0 1 -1; to: 0 1.02 -1; dur:3000; dir:alternate; loop:true;easing: easeInOutQuad"
+          autoplay="false"
+          onclick="play()"
+          visible="false"
+        >
+        </a-entity>
+
+        <a-entity
+          id="ring"
+          gltf-model="#anillo"
+          position="0 1 -1"
+          rotation="0 180 0"
+          scale="0.1 0.1 0.1"
+          mat_pbr
+        >
+        </a-entity>
+
+        <a-entity
+          id="ciclor"
+          gltf-model="#ciclorama"
+          position="0 1 -1"
+          rotation="0 180 0"
+          scale="0.1 0.1 0.1"
+        >
+        </a-entity>
+
+        <a-entity
+          id="cornisa"
+          gltf-model="#dintel"
+          position="0 1 -1"
+          scale="0.1 0.1 0.1"
+          rotation="0 180 0"
+          mat_pbr
+        >
+        </a-entity>
+        <a-entity
+          id="cilind"
+          geometry="primitive: cylinder; openEnded: true; thetaLength: 185; height: 1.35; radius: 1.09; thetaStart: 0.31"
+          position="0 1.79783 -1"
+          rotation="0 96 0"
+          scale="1 1 -1"
+          material="shader: flat; side: double; src:#vid_promo; roughness:0.9; metalness:0"
+        >
+        </a-entity>
+
+        <a-entity
+          id="parrilla"
+          gltf-model="#dec_cenit"
+          position="0 1 -1"
+          scale="0.1 0.1 0.1"
+          rotation="0 180 0"
+        >
+        </a-entity>
+
+        <a-entity
+          look-controls
+          wasd-controls="acceleration: 0.1"
+          camera
+          position="0 1.4 0"
+        >
+        </a-entity>
+        <a-entity
+          id="lighdirect"
+          light="type: directional; intensity:5; target:#cub"
+          position="-2.164 2 0.91"
+          onclick="play()"
+        ></a-entity>
+        <a-entity
+          id="lighamb"
+          light="type: ambient; intensity:1"
+          position="0 2 0"
+        ></a-entity>
+      </a-entity>
+
+      <a-camera look-controls>
+        <a-entity
+          animation__click="property: scale; startEvents: click; easing: easeInCubic; dur: 150; from: 0.008 0.008 0.008; to: 0.0015 0.0015 0.0015"
+          animation__mouseleave="property: scale; startEvents: mouseleave; easing: easeInCubic; dur: 500; to: 0.01 0.01 0.01"
+          cursor="fuse: true; fuseTimeout: 100;"
+          rayorigin="mouse"
+          raycaster="objects: .clickable"
+          material="color: white; shader: flat;opacity:0.1"
+          position="0 0 -1"
+          scale="0.008 0.008 0.008"
+          geometry="primitive: ring"
+        ></a-entity>
+      </a-camera>
+      <a-sky color="rgb(30, 30, 40)"></a-sky>
+    </a-scene>
+    <script>
+      var cubo = document.querySelector("#cub");
+      var cuboresalt = document.querySelector("#cub_resal");
+      var video = document.querySelector("#vid_promo");      
+      var pantallainicial = document.querySelector("#pant_inicial");
+      var escena = document.querySelector("#scene");
+      var botoninicio0 = document.querySelector("#botoninicio0");
+      var grupo_escena = document.querySelector("#grupo_escena");
+
+        cubo.addEventListener("mouseenter", function () {
+        video.play();
+      });
+
+        cubo.addEventListener("mouseenter", function () {
+        cubo.setAttribute("visible", false);
+        cuboresalt.setAttribute("visible", true);
+      });
+
+        cubo.addEventListener("mouseleave", function () {
+        cubo.setAttribute("visible", true);
+        cuboresalt.setAttribute("visible", false);
+      });
+
+      
+
+        botoninicio0.addEventListener("mouseenter", function () {
+        botoninicio0.setAttribute("visible", false);
+        pantallainicial.setAttribute("visible", false);
+        grupo_escena.setAttribute("visible", true);
+        cubo.setAttribute("class", "clickable");
+      });
+    </script>
+  </body>
+</html>
